@@ -296,6 +296,7 @@ while true; do  # OUTER: rebase / CI / re-check base / merge
   esac
 done
 
+# Deliberate second gate, independent of ci_wait_state: every required check is present and passed.
 if [[ -n "$required_names" ]]; then
   required_failures=$(required_checks_failures "$check_runs_json" "$required_names")
   if [[ -n "$required_failures" ]]; then
