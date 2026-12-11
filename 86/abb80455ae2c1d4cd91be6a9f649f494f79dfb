@@ -1,0 +1,26 @@
+entrypoint.sh
+  s_b4a724024179da::t_6ba642a7a4236a 270-271,277-278,280-281,284-296
+  s_b4a724024179da::t_2a9c49f4baa2bf 266-269
+ci_checks.sh
+  s_b4a724024179da::t_bd478a97128653 61-62,64-66,69,79-83,85-88,98-99,102-109
+  s_b4a724024179da::t_375716000eb9e5 68,84,89-97,101
+test/ci_checks_test.sh
+  s_b4a724024179da::t_351ad2594839b9 184-196,207
+  s_b4a724024179da::t_a129b6678aa66f 205-206
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "86abb80455ae2c1d4cd91be6a9f649f494f79dfb",
+  "prompts": {},
+  "sessions": {
+    "s_b4a724024179da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b0a55e8-a172-4ba7-a9da-6c9e338b9358",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jason CheongKeeYou <jasonc@nulogy.com>"
+    }
+  }
+}
