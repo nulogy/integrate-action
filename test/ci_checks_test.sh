@@ -194,6 +194,14 @@ assert_eq "no required names, a check running: wait" $'running\n1' \
   "$(ci_wait_state "$RUNNING" "")"
 assert_eq "every check finished: done" "done" \
   "$(ci_wait_state "$ALL_GREEN" "test,e2e")"
+# A router build that fails before it triggers a required check: that check never appears.
+assert_eq "failed check ends the wait for a required check that never appears" $'failed\ne2e: failure' \
+  "$(ci_wait_state "$FAILED" "buildkite/packmanager")"
+FAILED_WHILE_RUNNING='{"total_count":2,"check_runs":[
+  {"name":"test","status":"in_progress","conclusion":null,"started_at":"2026-07-02T17:07:15Z"},
+  {"name":"e2e","status":"completed","conclusion":"failure","started_at":"2026-07-02T17:07:17Z"}]}'
+assert_eq "failed check ends the wait while other checks run" $'failed\ne2e: failure' \
+  "$(ci_wait_state "$FAILED_WHILE_RUNNING" "")"
 assert_notok "unreadable check-runs fail closed with required names" ci_wait_state "not json" "e2e"
 assert_notok "unreadable check-runs fail closed without required names" ci_wait_state "not json" ""
 

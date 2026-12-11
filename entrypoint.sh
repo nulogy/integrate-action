@@ -2,7 +2,7 @@
 
 set -e
 
-echo "Integrate Action v2.0.0"
+echo "Integrate Action v2.1.0"
 
 # Workaround until new Actions support neutral strategy
 # See how it was before: https://developer.github.com/actions/creating-github-actions/accessing-the-runtime-environment/#exit-codes-and-statuses
@@ -269,6 +269,11 @@ while true; do  # OUTER: rebase / CI / re-check base / merge
   }
   wait_detail="${wait_state#*$'\n'}"
   case "${wait_state%%$'\n'*}" in
+    failed)
+      echo "CI did not pass. Failing checks for $HEAD_BRANCH @ $HEAD_BRANCH_HEAD:"
+      echo "$wait_detail"
+      exit 1
+      ;;
     required)
       echo "Polling for CI: waiting on required check(s): $(echo "$wait_detail" | tr '\n' ' ')"
       continue
@@ -291,16 +296,8 @@ while true; do  # OUTER: rebase / CI / re-check base / merge
   esac
 done
 
-# Every check present on the commit must have concluded acceptably...
-failed_runs=$(check_runs_failures "$check_runs_json")
-if [[ -n "$failed_runs" ]]; then
-  echo "CI did not pass. Failing checks for $HEAD_BRANCH @ $HEAD_BRANCH_HEAD:"
-  echo "$failed_runs"
-  exit 1
-fi
-
-# ...and the required checks must additionally be PRESENT (not merely "not
-# failing") -- this is what guarantees we didn't merge before they ran.
+# The required checks must additionally be PRESENT (not merely "not failing")
+# -- this is what guarantees we didn't merge before they ran.
 if [[ -n "$required_names" ]]; then
   required_failures=$(required_checks_failures "$check_runs_json" "$required_names")
   if [[ -n "$required_failures" ]]; then

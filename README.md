@@ -10,7 +10,9 @@ Supports two commands:
   when every check present on the commit has completed with a `success`,
   `neutral`, or `skipped` conclusion. See [Configuration](#configuration) for
   `REQUIRED_CHECKS`, which additionally waits for named checks to *appear* so a PR
-  can't merge in the window before its checks have registered.
+  can't merge in the window before its checks have registered. Any check that
+  finishes with another conclusion stops the action at once, without waiting
+  for the rest.
 - `/hotfix` -- Same as integrate, but appends `[skip tests]` to the merge commit message.
 
 # Example Usage
@@ -70,7 +72,7 @@ All optional, passed via `env:` on the action step:
 Example (a monorepo: Buildkite gates one product, GitHub Actions gates another):
 
 ```yml
-      - uses: nulogy/integrate-action@v2.0.0
+      - uses: nulogy/integrate-action@v2.1.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_MERGING_TOKEN }}
           REQUIRED_CHECKS: '[{"checks":["buildkite/packmanager"]},{"paths":["SensrTrxMES/"],"checks":["test","client_test","e2e"]}]'
@@ -82,14 +84,16 @@ Notes:
 - Without `REQUIRED_CHECKS` the action still won't merge on an *empty* check set (it waits for at least one check to appear), but it can only gate on whatever has appeared by then; set `REQUIRED_CHECKS` to guarantee specific checks ran.
 - The action waits `CI_WAIT_TIMEOUT_SECONDS` **per rebase attempt** and retries up to `MAX_REBASE_ATTEMPTS` times, so worst-case runtime is roughly `CI_WAIT_TIMEOUT_SECONDS × MAX_REBASE_ATTEMPTS`. For long "set and forget" runs on a busy base, raise the workflow job's `timeout-minutes` (GitHub's default job timeout is 6h) — it, not this action, is the ultimate cap.
 - A `skipped` (or `neutral`) check passes the gate — a skipped check never blocks a merge.
+- A failed check ends the run even while a required check is still missing, since a failed build may never trigger it. Retrying the failed job doesn't rescue that run; re-run `/integrate`.
 - Each anchor should be a check that registers no later than the checks it stands in for (prefer a fast-registering check-run over a slow external status), so the "all present" rule can't finish before a sibling has appeared.
 - Check names and path prefixes must not contain commas.
 - If a commit has more than 100 checks, the action refuses to merge (it cannot see them all) rather than merging on a partial view.
 
 # Versioning
 
-This action is released as git tags. Reference a tag for stable behavior, e.g. `nulogy/integrate-action@v2.0.0`.
+This action is released as git tags. Reference a tag for stable behavior, e.g. `nulogy/integrate-action@v2.1.0`.
 
+- `v2.1.0` -- as `v2.0.0`, but a failed check ends the CI wait at once instead of after every required check appears.
 - `v2.0.0` -- waits for GitHub Actions check-runs in addition to legacy commit statuses before merging. Use this in repos whose CI runs (partly) on GitHub Actions, e.g. monorepos.
 - `v1.1.1` -- legacy behavior: waits only on the combined commit-status API (check-runs are ignored). Pin this if you rely on the old behavior.
 
