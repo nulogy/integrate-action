@@ -181,6 +181,22 @@ assert_eq "two apps both pass: required build not pending" "" \
 assert_eq "two apps both pass: required build no failure" "" \
   "$(required_checks_failures "$(normalize_rollup "$ROLLUP_TWO_APPS_PASS")" "build")"
 
+echo "# ci_wait_state (one poll's decision)"
+assert_eq "required check absent: wait on it" $'required\nmissingcheck' \
+  "$(ci_wait_state "$ALL_GREEN" "missingcheck")"
+assert_eq "required check running: wait on it" $'required\ne2e' \
+  "$(ci_wait_state "$RUNNING" "test,e2e")"
+assert_eq "no required names, no checks yet: wait" "empty" \
+  "$(ci_wait_state "$EMPTY" "")"
+assert_eq "required names present, others running: wait" $'running\n1' \
+  "$(ci_wait_state "$RUNNING" "test")"
+assert_eq "no required names, a check running: wait" $'running\n1' \
+  "$(ci_wait_state "$RUNNING" "")"
+assert_eq "every check finished: done" "done" \
+  "$(ci_wait_state "$ALL_GREEN" "test,e2e")"
+assert_notok "unreadable check-runs fail closed with required names" ci_wait_state "not json" "e2e"
+assert_notok "unreadable check-runs fail closed without required names" ci_wait_state "not json" ""
+
 echo "# any_path_has_prefix"
 FILES_MIXED=$'SensrTrxMES/app/x.js\nPackManager/db/schema.rb'
 FILES_PM_ONLY=$'PackManager/db/schema.rb\n.github/workflows/integrate.yml'

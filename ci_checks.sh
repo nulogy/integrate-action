@@ -58,6 +58,45 @@ normalize_rollup() {
   }' <<<"$1"
 }
 
+# Decide one CI poll for check-runs $1 and comma-separated required names $2.
+# Prints a state on the first line, then its details:
+#   required  required names absent or unfinished, one per line
+#   empty     no required names and no check on the commit yet
+#   running   count of checks still running
+#   done      every check present has finished
+# Exits non-zero when the check-runs can't be read.
+ci_wait_state() {
+  local pending present_count incomplete
+  # Wait for the required checks to APPEAR and finish. This anchors the wait:
+  # because sibling checks register together, a newly-added check will have
+  # registered by the time an anchor has, so the "all present" wait below then
+  # covers it without it being listed in REQUIRED_CHECKS.
+  if [[ -n "$2" ]]; then
+    pending=$(required_checks_pending "$1" "$2") || return 1
+    if [[ -n "$pending" ]]; then
+      printf 'required\n%s\n' "$pending"
+      return
+    fi
+  else
+    # Floor for the no-required-checks mode: never merge on an empty check set --
+    # wait until at least one check has appeared so an unregistered CI run can't
+    # look "green". (With required names, the anchor above already does this.)
+    present_count=$(jq '.check_runs | length' <<<"$1") || return 1
+    if [[ "$present_count" -eq 0 ]]; then
+      echo "empty"
+      return
+    fi
+  fi
+
+  incomplete=$(check_runs_incomplete_count "$1") || return 1
+  if [[ "$incomplete" -gt 0 ]]; then
+    printf 'running\n%s\n' "$incomplete"
+    return
+  fi
+
+  echo "done"
+}
+
 # Count latest-per-(name,source) check-runs that have not finished yet.
 check_runs_incomplete_count() {
   jq -r "$_ci_jq_latest"'
