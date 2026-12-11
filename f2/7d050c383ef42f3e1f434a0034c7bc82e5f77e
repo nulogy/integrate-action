@@ -1,0 +1,19 @@
+entrypoint.sh
+  s_b4a724024179da::t_38e5da84d2d6aa 299
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f27d050c383ef42f3e1f434a0034c7bc82e5f77e",
+  "prompts": {},
+  "sessions": {
+    "s_b4a724024179da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b0a55e8-a172-4ba7-a9da-6c9e338b9358",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jason CheongKeeYou <jasonc@nulogy.com>"
+    }
+  }
+}
