@@ -1,0 +1,19 @@
+ci_checks.sh
+  s_b4a724024179da::t_352b35653a4873 79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8b0efc7f0ee9d187233a304d74e5a5b12f133e7b",
+  "prompts": {},
+  "sessions": {
+    "s_b4a724024179da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b0a55e8-a172-4ba7-a9da-6c9e338b9358",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jason CheongKeeYou <jasonc@nulogy.com>"
+    }
+  }
+}
