@@ -296,8 +296,6 @@ while true; do  # OUTER: rebase / CI / re-check base / merge
   esac
 done
 
-# The required checks must additionally be PRESENT (not merely "not failing")
-# -- this is what guarantees we didn't merge before they ran.
 if [[ -n "$required_names" ]]; then
   required_failures=$(required_checks_failures "$check_runs_json" "$required_names")
   if [[ -n "$required_failures" ]]; then

@@ -68,8 +68,6 @@ normalize_rollup() {
 # Exits non-zero when the check-runs can't be read.
 ci_wait_state() {
   local failures pending present_count incomplete
-  # Decided first: a required check may never appear once another check failed
-  # (e.g. a router build that fails before triggering it).
   failures=$(check_runs_failures "$1") || return 1
   if [[ -n "$failures" ]]; then
     printf 'failed\n%s\n' "$failures"
@@ -79,7 +77,7 @@ ci_wait_state() {
   # Wait for the required checks to APPEAR and finish. This anchors the wait:
   # because sibling checks register together, a newly-added check will have
   # registered by the time an anchor has, so the "all present" wait below then
-  # covers it without it being listed in REQUIRED_CHECKS.
+  # covers it without it being listed in the required names.
   if [[ -n "$2" ]]; then
     pending=$(required_checks_pending "$1" "$2") || return 1
     if [[ -n "$pending" ]]; then
