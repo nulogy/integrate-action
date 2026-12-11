@@ -2,7 +2,7 @@
 
 set -e
 
-echo "Integrate Action v2.0.0"
+echo "Integrate Action v2.1.0"
 
 # Workaround until new Actions support neutral strategy
 # See how it was before: https://developer.github.com/actions/creating-github-actions/accessing-the-runtime-environment/#exit-codes-and-statuses
@@ -263,49 +263,40 @@ while true; do  # OUTER: rebase / CI / re-check base / merge
   fi
   check_runs_json=$(normalize_rollup "$rollup_resp")
 
-  # Wait for the required checks to APPEAR and finish. This anchors the wait:
-  # because sibling checks register together, a newly-added check will have
-  # registered by the time an anchor has, so the "all present" wait below then
-  # covers it without it being listed in REQUIRED_CHECKS.
-  if [[ -n "$required_names" ]]; then
-    pending=$(required_checks_pending "$check_runs_json" "$required_names")
-    if [[ -n "$pending" ]]; then
-      echo "Polling for CI: waiting on required check(s): $(echo "$pending" | tr '\n' ' ')"
+  wait_state=$(ci_wait_state "$check_runs_json" "$required_names") || {
+    echo "Could not read the CI state for $HEAD_BRANCH @ $HEAD_BRANCH_HEAD. Cancelling integration."
+    exit 1
+  }
+  wait_detail="${wait_state#*$'\n'}"
+  case "${wait_state%%$'\n'*}" in
+    failed)
+      echo "CI did not pass. Failing checks for $HEAD_BRANCH @ $HEAD_BRANCH_HEAD:"
+      echo "$wait_detail"
+      exit 1
+      ;;
+    required)
+      echo "Polling for CI: waiting on required check(s): $(echo "$wait_detail" | tr '\n' ' ')"
       continue
-    fi
-  fi
-
-  # Floor for the no-required-checks mode: never merge on an empty check set --
-  # wait until at least one check has appeared so an unregistered CI run can't
-  # look "green". (With REQUIRED_CHECKS set, the anchor above already does this.)
-  if [[ -z "$required_names" ]]; then
-    present_count=$(jq '.check_runs | length' <<<"$check_runs_json")
-    if [[ "$present_count" -eq 0 ]]; then
+      ;;
+    empty)
       echo "Polling for CI: no checks have appeared on the commit yet, retrying..."
       continue
-    fi
-  fi
-
-  # Wait for every check present on the commit to finish.
-  incomplete=$(check_runs_incomplete_count "$check_runs_json")
-  if [[ "$incomplete" -gt 0 ]]; then
-    echo "Polling for CI: $incomplete check(s) still running..."
-    continue
-  fi
-
-  break
+      ;;
+    running)
+      echo "Polling for CI: $wait_detail check(s) still running..."
+      continue
+      ;;
+    done)
+      break
+      ;;
+    *)
+      echo "Unexpected CI wait state '$wait_state'. Cancelling integration."
+      exit 1
+      ;;
+  esac
 done
 
-# Every check present on the commit must have concluded acceptably...
-failed_runs=$(check_runs_failures "$check_runs_json")
-if [[ -n "$failed_runs" ]]; then
-  echo "CI did not pass. Failing checks for $HEAD_BRANCH @ $HEAD_BRANCH_HEAD:"
-  echo "$failed_runs"
-  exit 1
-fi
-
-# ...and the required checks must additionally be PRESENT (not merely "not
-# failing") -- this is what guarantees we didn't merge before they ran.
+# Deliberate second gate, independent of ci_wait_state: every required check is present and passed.
 if [[ -n "$required_names" ]]; then
   required_failures=$(required_checks_failures "$check_runs_json" "$required_names")
   if [[ -n "$required_failures" ]]; then

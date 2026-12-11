@@ -181,6 +181,30 @@ assert_eq "two apps both pass: required build not pending" "" \
 assert_eq "two apps both pass: required build no failure" "" \
   "$(required_checks_failures "$(normalize_rollup "$ROLLUP_TWO_APPS_PASS")" "build")"
 
+echo "# ci_wait_state (one poll's decision)"
+assert_eq "required check absent: wait on it" $'required\nmissingcheck' \
+  "$(ci_wait_state "$ALL_GREEN" "missingcheck")"
+assert_eq "required check running: wait on it" $'required\ne2e' \
+  "$(ci_wait_state "$RUNNING" "test,e2e")"
+assert_eq "no required names, no checks yet: wait" "empty" \
+  "$(ci_wait_state "$EMPTY" "")"
+assert_eq "required names present, others running: wait" $'running\n1' \
+  "$(ci_wait_state "$RUNNING" "test")"
+assert_eq "no required names, a check running: wait" $'running\n1' \
+  "$(ci_wait_state "$RUNNING" "")"
+assert_eq "every check finished: done" "done" \
+  "$(ci_wait_state "$ALL_GREEN" "test,e2e")"
+# A router build that fails before it triggers a required check: that check never appears.
+assert_eq "failed check ends the wait for a required check that never appears" $'failed\ne2e: failure' \
+  "$(ci_wait_state "$FAILED" "buildkite/packmanager")"
+FAILED_WHILE_RUNNING='{"total_count":2,"check_runs":[
+  {"name":"test","status":"in_progress","conclusion":null,"started_at":"2026-07-02T17:07:15Z"},
+  {"name":"e2e","status":"completed","conclusion":"failure","started_at":"2026-07-02T17:07:17Z"}]}'
+assert_eq "failed check ends the wait while other checks run" $'failed\ne2e: failure' \
+  "$(ci_wait_state "$FAILED_WHILE_RUNNING" "")"
+assert_notok "unreadable check-runs fail closed with required names" ci_wait_state "not json" "e2e"
+assert_notok "unreadable check-runs fail closed without required names" ci_wait_state "not json" ""
+
 echo "# any_path_has_prefix"
 FILES_MIXED=$'SensrTrxMES/app/x.js\nPackManager/db/schema.rb'
 FILES_PM_ONLY=$'PackManager/db/schema.rb\n.github/workflows/integrate.yml'
