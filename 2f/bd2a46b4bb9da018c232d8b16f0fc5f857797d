@@ -1,0 +1,35 @@
+test/ci_checks_test.sh
+  s_b4a724024179da::t_2c085e51ee8711 197-204
+  s_b4a724024179da::t_0d7f8164fd9554 205-206
+ci_checks.sh
+  s_b4a724024179da::t_3db3b7f0c101fc 98
+  s_b4a724024179da::t_4c5463393d1d8d 63,67,72-76
+  s_b4a724024179da::t_352b35653a4873 80
+  s_b4a724024179da::t_23ed3c124a6ddf 68,70-71
+  s_b4a724024179da::t_665c0010cf6704 82,87-95,99
+README.md
+  s_b4a724024179da::t_467deb85c76e45 96
+  s_b4a724024179da::t_7965cf160b3601 13-15
+  s_b4a724024179da::t_1600f609f554c3 87
+  s_b4a724024179da::t_1e0e85b3c7a994 75,94
+entrypoint.sh
+  s_b4a724024179da::t_7e3af6b63f475f 272-276
+  s_b4a724024179da::t_7238639f2ba95d 5
+  s_b4a724024179da::t_07f6c2393a3292 266-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2fbd2a46b4bb9da018c232d8b16f0fc5f857797d",
+  "prompts": {},
+  "sessions": {
+    "s_b4a724024179da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b0a55e8-a172-4ba7-a9da-6c9e338b9358",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jason CheongKeeYou <jasonc@nulogy.com>"
+    }
+  }
+}
